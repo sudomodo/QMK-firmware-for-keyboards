@@ -136,167 +136,6 @@ static void render_luna(int LUNA_X, int LUNA_Y) {
 
 /* KEYBOARD PET END */
 
-void render_mod_status_gui_alt(uint8_t modifiers) {
-    static const char PROGMEM gui_off_1[] = {0x85, 0x86, 0};
-    static const char PROGMEM gui_off_2[] = {0xa5, 0xa6, 0};
-    static const char PROGMEM gui_on_1[] = {0x8d, 0x8e, 0};
-    static const char PROGMEM gui_on_2[] = {0xad, 0xae, 0};
-
-    static const char PROGMEM alt_off_1[] = {0x87, 0x88, 0};
-    static const char PROGMEM alt_off_2[] = {0xa7, 0xa8, 0};
-    static const char PROGMEM alt_on_1[] = {0x8f, 0x90, 0};
-    static const char PROGMEM alt_on_2[] = {0xaf, 0xb0, 0};
-
-    // fillers between the modifier icons bleed into the icon frames
-    static const char PROGMEM off_off_1[] = {0xc5, 0};
-    static const char PROGMEM off_off_2[] = {0xc6, 0};
-    static const char PROGMEM on_off_1[] = {0xc7, 0};
-    static const char PROGMEM on_off_2[] = {0xc8, 0};
-    static const char PROGMEM off_on_1[] = {0xc9, 0};
-    static const char PROGMEM off_on_2[] = {0xca, 0};
-    static const char PROGMEM on_on_1[] = {0xcb, 0};
-    static const char PROGMEM on_on_2[] = {0xcc, 0};
-
-    if(modifiers & MOD_MASK_GUI) {
-        oled_write_P(gui_on_1, false);
-    } else {
-        oled_write_P(gui_off_1, false);
-    }
-
-    if ((modifiers & MOD_MASK_GUI) && (modifiers & MOD_MASK_ALT)) {
-        oled_write_P(on_on_1, false);
-    } else if(modifiers & MOD_MASK_GUI) {
-        oled_write_P(on_off_1, false);
-    } else if(modifiers & MOD_MASK_ALT) {
-        oled_write_P(off_on_1, false);
-    } else {
-        oled_write_P(off_off_1, false);
-    }
-
-    if(modifiers & MOD_MASK_ALT) {
-        oled_write_P(alt_on_1, false);
-    } else {
-        oled_write_P(alt_off_1, false);
-    }
-
-    if(modifiers & MOD_MASK_GUI) {
-        oled_write_P(gui_on_2, false);
-    } else {
-        oled_write_P(gui_off_2, false);
-    }
-
-    if (modifiers & MOD_MASK_GUI & MOD_MASK_ALT) {
-        oled_write_P(on_on_2, false);
-    } else if(modifiers & MOD_MASK_GUI) {
-        oled_write_P(on_off_2, false);
-    } else if(modifiers & MOD_MASK_ALT) {
-        oled_write_P(off_on_2, false);
-    } else {
-        oled_write_P(off_off_2, false);
-    }
-
-    if(modifiers & MOD_MASK_ALT) {
-        oled_write_P(alt_on_2, false);
-    } else {
-        oled_write_P(alt_off_2, false);
-    }
-}
-
-void render_mod_status_ctrl_shift(uint8_t modifiers) {
-    static const char PROGMEM ctrl_off_1[] = {0x89, 0x8a, 0};
-    static const char PROGMEM ctrl_off_2[] = {0xa9, 0xaa, 0};
-    static const char PROGMEM ctrl_on_1[] = {0x91, 0x92, 0};
-    static const char PROGMEM ctrl_on_2[] = {0xb1, 0xb2, 0};
-
-    static const char PROGMEM shift_off_1[] = {0x8b, 0x8c, 0};
-    static const char PROGMEM shift_off_2[] = {0xab, 0xac, 0};
-    static const char PROGMEM shift_on_1[] = {0xcd, 0xce, 0};
-    static const char PROGMEM shift_on_2[] = {0xcf, 0xd0, 0};
-
-    // fillers between the modifier icons bleed into the icon frames
-    static const char PROGMEM off_off_1[] = {0xc5, 0};
-    static const char PROGMEM off_off_2[] = {0xc6, 0};
-    static const char PROGMEM on_off_1[] = {0xc7, 0};
-    static const char PROGMEM on_off_2[] = {0xc8, 0};
-    static const char PROGMEM off_on_1[] = {0xc9, 0};
-    static const char PROGMEM off_on_2[] = {0xca, 0};
-    static const char PROGMEM on_on_1[] = {0xcb, 0};
-    static const char PROGMEM on_on_2[] = {0xcc, 0};
-
-    if(modifiers & MOD_MASK_CTRL) {
-        oled_write_P(ctrl_on_1, false);
-    } else {
-        oled_write_P(ctrl_off_1, false);
-    }
-
-    if ((modifiers & MOD_MASK_CTRL) && (modifiers & MOD_MASK_SHIFT)) {
-        oled_write_P(on_on_1, false);
-    } else if(modifiers & MOD_MASK_CTRL) {
-        oled_write_P(on_off_1, false);
-    } else if(modifiers & MOD_MASK_SHIFT) {
-        oled_write_P(off_on_1, false);
-    } else {
-        oled_write_P(off_off_1, false);
-    }
-
-    if(modifiers & MOD_MASK_SHIFT) {
-        oled_write_P(shift_on_1, false);
-    } else {
-        oled_write_P(shift_off_1, false);
-    }
-
-    if(modifiers & MOD_MASK_CTRL) {
-        oled_write_P(ctrl_on_2, false);
-    } else {
-        oled_write_P(ctrl_off_2, false);
-    }
-
-    if (modifiers & MOD_MASK_CTRL & MOD_MASK_SHIFT) {
-        oled_write_P(on_on_2, false);
-    } else if(modifiers & MOD_MASK_CTRL) {
-        oled_write_P(on_off_2, false);
-    } else if(modifiers & MOD_MASK_SHIFT) {
-        oled_write_P(off_on_2, false);
-    } else {
-        oled_write_P(off_off_2, false);
-    }
-
-    if(modifiers & MOD_MASK_SHIFT) {
-        oled_write_P(shift_on_2, false);
-    } else {
-        oled_write_P(shift_off_2, false);
-    }
-}
-
-void render_layer_state(void) {
-    static const char PROGMEM default_layer[] = {
-        0x20, 0x94, 0x95, 0x96, 0x20,
-        0x20, 0xb4, 0xb5, 0xb6, 0x20,
-        0x20, 0xd4, 0xd5, 0xd6, 0x20, 0};
-    static const char PROGMEM raise_layer[] = {
-        0x20, 0x97, 0x98, 0x99, 0x20,
-        0x20, 0xb7, 0xb8, 0xb9, 0x20,
-        0x20, 0xd7, 0xd8, 0xd9, 0x20, 0};
-    static const char PROGMEM lower_layer[] = {
-        0x20, 0x9a, 0x9b, 0x9c, 0x20,
-        0x20, 0xba, 0xbb, 0xbc, 0x20,
-        0x20, 0xda, 0xdb, 0xdc, 0x20, 0};
-    static const char PROGMEM adjust_layer[] = {
-        0x20, 0x9d, 0x9e, 0x9f, 0x20,
-        0x20, 0xbd, 0xbe, 0xbf, 0x20,
-        0x20, 0xdd, 0xde, 0xdf, 0x20, 0};
-    if(layer_state_is(3)) {
-        oled_write_P(adjust_layer, false);
-    } else if(layer_state_is(2)) {
-        oled_write_P(lower_layer, false);
-    } else if(layer_state_is(1)) {
-        oled_write_P(raise_layer, false);
-    } else {
-        oled_write_P(default_layer, false);
-    }
-}
-
-
 // Not static, so it compiles while unused; call it from oled_task_user to show the logo again.
 void render_logo(void) {
 // logo图像，在https://joric.github.io/qle/生成，需要做成32*128大小的，然后把“static const unsigned char”改成“static const char”
@@ -318,34 +157,41 @@ static const uint8_t PROGMEM big_digits[10][5] = {
 };
 #define BIG_DIGIT_SCALE 4                            // 5x7 glyph drawn as 20x28 pixels
 #define BIG_DIGIT_X     ((32 - 5 * BIG_DIGIT_SCALE) / 2) // centered on the 32 px wide screen
-#define BIG_DIGIT_Y     10                           // just below the "LAYER" row
-#define STATUS_ROW_CAPS 6                            // first text row below the digit
+#define BIG_DIGIT_GAP   2                            // pixels between the "LAYER" row and the digit
+#define LAYER_ROWS      6                            // text rows used by the layer display
+#define PET_LAYER_ROW   5                            // layer display row on the pet screen, below the dog
 
-// Draws one digit scaled up, writing every pixel so the previous digit is erased.
-static void render_big_digit(uint8_t digit) {
+// Draws one digit scaled up at pixel row y, writing every pixel so the previous digit is erased.
+static void render_big_digit(uint8_t digit, uint8_t y_top) {
     for (uint8_t x = 0; x < 5 * BIG_DIGIT_SCALE; x++) {
         uint8_t column = pgm_read_byte(&big_digits[digit][x / BIG_DIGIT_SCALE]);
         for (uint8_t y = 0; y < 7 * BIG_DIGIT_SCALE; y++) {
-            oled_write_pixel(BIG_DIGIT_X + x, BIG_DIGIT_Y + y, column & (1 << (y / BIG_DIGIT_SCALE)));
+            oled_write_pixel(BIG_DIGIT_X + x, y_top + y, column & (1 << (y / BIG_DIGIT_SCALE)));
         }
+    }
+}
+
+// "LAYER" label at text row `row`, with the active layer as a large digit under it. Used on both screens.
+static void render_layer_display(uint8_t row) {
+    uint8_t layer = get_highest_layer(layer_state | default_layer_state);
+
+    oled_set_cursor(0, row);
+    oled_write_P(PSTR("LAYER"), false);
+    if (layer < ARRAY_SIZE(big_digits)) {
+        render_big_digit(layer, (row + 1) * OLED_FONT_HEIGHT + BIG_DIGIT_GAP);
+    } else {
+        oled_write(get_u8_str(layer, ' '), false); // two-digit layers fall back to small text
     }
 }
 
 // Status panel for the secondary half. The screen is 5 characters wide, so every row is padded to 5.
 // Layer, caps lock and mods arrive from the main half via the SPLIT_*_ENABLE settings in config.h.
 static void render_status_panel(void) {
-    uint8_t layer = get_highest_layer(layer_state | default_layer_state);
-    uint8_t mods  = get_mods() | get_oneshot_mods();
+    uint8_t mods = get_mods() | get_oneshot_mods();
 
-    oled_set_cursor(0, 0);
-    oled_write_P(PSTR("LAYER"), false);
-    if (layer < ARRAY_SIZE(big_digits)) {
-        render_big_digit(layer);
-    } else {
-        oled_write(get_u8_str(layer, ' '), false); // two-digit layers fall back to small text
-    }
+    render_layer_display(0);
 
-    oled_set_cursor(0, STATUS_ROW_CAPS);
+    oled_set_cursor(0, LAYER_ROWS);
     oled_write_P(PSTR("CAPS "), host_keyboard_led_state().caps_lock);
     render_space();
 
@@ -366,11 +212,7 @@ bool oled_task_user(void) {
 
         oled_set_cursor(0, 1);
         render_luna(0, 1);
-        oled_set_cursor(0, 5);
-        render_layer_state();
-        oled_set_cursor(0, 10);
-        render_mod_status_gui_alt(get_mods()|get_oneshot_mods());
-        render_mod_status_ctrl_shift(get_mods()|get_oneshot_mods());
+        render_layer_display(PET_LAYER_ROW);
     } else {
         render_status_panel();
     }
