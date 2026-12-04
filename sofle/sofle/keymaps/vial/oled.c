@@ -109,7 +109,7 @@ static void render_luna(int LUNA_X, int LUNA_Y) {
         current_frame = (current_frame + 1) % 2;
 
         /* current status */
-        if (isBarking) {
+        if (isBarking || led_usb_state.caps_lock) {
             oled_write_raw_P(bark[abs(1 - current_frame)], ANIM_SIZE);
 
         } else if (isSneaking) {
@@ -297,7 +297,8 @@ void render_layer_state(void) {
 }
 
 
-static void render_logo(void) {
+// Not static, so it compiles while unused; call it from oled_task_user to show the logo again.
+void render_logo(void) {
 // logo图像，在https://joric.github.io/qle/生成，需要做成32*128大小的，然后把“static const unsigned char”改成“static const char”
     static const char PROGMEM raw_logo[] ={
         0,128, 64, 64,  0, 64, 64,128,  0,  0,  0,128, 64, 32, 16,  8,  4,  2,  2,  2,  2,  2,  2,  2,  4, 12, 24,224,  0,  0,  0,  0, 31, 32, 32,224,  0,192,224,249,250,253,253,254,252,240,224,192,128,128,  0,  0,  0,  0,  0,  0,  0,  0,  0,159,  0,  0,  0,  0,  0,  0,254,  1,255,255,255,255,255,255,255,255,255,255,127,127, 63, 63, 63, 31, 31, 31, 14, 14,  6,  2,  0,  3,  2,  4, 56,  0,128, 64, 33, 22, 25,  7, 15, 15, 15,195,225,225,240,240,240,240,248,248,248,248,248,248,248,240,240,224,192,128,  0,240, 14,  0,
@@ -308,6 +309,37 @@ static void render_logo(void) {
     oled_write_raw_P(raw_logo, sizeof(raw_logo));
 }
 
+// Status panel for the secondary half. The screen is 5 characters wide, so every row is padded to 5.
+// Layer, caps lock, mods and WPM arrive from the main half via the SPLIT_*_ENABLE settings in config.h.
+static void render_status_panel(void) {
+    // Names follow the layer comments in keymap.c; Vial can remap layers, so others show as a number.
+    static const char PROGMEM layer_names[][6] = {"Qwrty", "Lower", "Raise", "Clmk "};
+    uint8_t layer = get_highest_layer(layer_state | default_layer_state);
+    uint8_t mods  = get_mods() | get_oneshot_mods();
+
+    oled_set_cursor(0, 0);
+    oled_write_P(PSTR("LAYER"), false);
+    if (layer < ARRAY_SIZE(layer_names)) {
+        oled_write_P(layer_names[layer], false);
+    } else {
+        oled_write_P(PSTR("  "), false);
+        oled_write(get_u8_str(layer, ' '), false);
+    }
+    render_space();
+
+    oled_write_P(PSTR("CAPS "), host_keyboard_led_state().caps_lock);
+    render_space();
+
+    oled_write_P(PSTR("WPM  "), false);
+    oled_write_P(PSTR("  "), false);
+    oled_write(get_u8_str(get_current_wpm(), ' '), false);
+    render_space();
+
+    oled_write_P(PSTR("SHIFT"), mods & MOD_MASK_SHIFT);
+    oled_write_P(PSTR("CTRL "), mods & MOD_MASK_CTRL);
+    oled_write_P(PSTR("ALT  "), mods & MOD_MASK_ALT);
+    oled_write_P(PSTR("GUI  "), mods & MOD_MASK_GUI);
+}
 
 
 bool oled_task_user(void) {
@@ -316,7 +348,7 @@ bool oled_task_user(void) {
 
     if (is_keyboard_master()) {
         current_wpm   = get_current_wpm();
-        //led_usb_state = host_keyboard_led_state();
+        led_usb_state = host_keyboard_led_state();
 
         oled_set_cursor(0, 1);
         render_luna(0, 1);
@@ -326,7 +358,7 @@ bool oled_task_user(void) {
         render_mod_status_gui_alt(get_mods()|get_oneshot_mods());
         render_mod_status_ctrl_shift(get_mods()|get_oneshot_mods());
     } else {
-        render_logo();  // Renders a static logo
+        render_status_panel();
     }
     return false;
 }
