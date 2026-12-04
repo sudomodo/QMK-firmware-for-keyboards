@@ -309,30 +309,44 @@ void render_logo(void) {
     oled_write_raw_P(raw_logo, sizeof(raw_logo));
 }
 
+// 5x7 digit glyphs, one byte per column, bit 0 = top row.
+static const uint8_t PROGMEM big_digits[10][5] = {
+    {0x3E, 0x51, 0x49, 0x45, 0x3E}, {0x00, 0x42, 0x7F, 0x40, 0x00}, {0x42, 0x61, 0x51, 0x49, 0x46},
+    {0x21, 0x41, 0x45, 0x4B, 0x31}, {0x18, 0x14, 0x12, 0x7F, 0x10}, {0x27, 0x45, 0x45, 0x45, 0x39},
+    {0x3C, 0x4A, 0x49, 0x49, 0x30}, {0x01, 0x71, 0x09, 0x05, 0x03}, {0x36, 0x49, 0x49, 0x49, 0x36},
+    {0x06, 0x49, 0x49, 0x29, 0x1E},
+};
+#define BIG_DIGIT_SCALE 4                            // 5x7 glyph drawn as 20x28 pixels
+#define BIG_DIGIT_X     ((32 - 5 * BIG_DIGIT_SCALE) / 2) // centered on the 32 px wide screen
+#define BIG_DIGIT_Y     10                           // just below the "LAYER" row
+#define STATUS_ROW_CAPS 6                            // first text row below the digit
+
+// Draws one digit scaled up, writing every pixel so the previous digit is erased.
+static void render_big_digit(uint8_t digit) {
+    for (uint8_t x = 0; x < 5 * BIG_DIGIT_SCALE; x++) {
+        uint8_t column = pgm_read_byte(&big_digits[digit][x / BIG_DIGIT_SCALE]);
+        for (uint8_t y = 0; y < 7 * BIG_DIGIT_SCALE; y++) {
+            oled_write_pixel(BIG_DIGIT_X + x, BIG_DIGIT_Y + y, column & (1 << (y / BIG_DIGIT_SCALE)));
+        }
+    }
+}
+
 // Status panel for the secondary half. The screen is 5 characters wide, so every row is padded to 5.
-// Layer, caps lock, mods and WPM arrive from the main half via the SPLIT_*_ENABLE settings in config.h.
+// Layer, caps lock and mods arrive from the main half via the SPLIT_*_ENABLE settings in config.h.
 static void render_status_panel(void) {
-    // Names follow the layer comments in keymap.c; Vial can remap layers, so others show as a number.
-    static const char PROGMEM layer_names[][6] = {"Qwrty", "Lower", "Raise", "Clmk "};
     uint8_t layer = get_highest_layer(layer_state | default_layer_state);
     uint8_t mods  = get_mods() | get_oneshot_mods();
 
     oled_set_cursor(0, 0);
     oled_write_P(PSTR("LAYER"), false);
-    if (layer < ARRAY_SIZE(layer_names)) {
-        oled_write_P(layer_names[layer], false);
+    if (layer < ARRAY_SIZE(big_digits)) {
+        render_big_digit(layer);
     } else {
-        oled_write_P(PSTR("  "), false);
-        oled_write(get_u8_str(layer, ' '), false);
+        oled_write(get_u8_str(layer, ' '), false); // two-digit layers fall back to small text
     }
-    render_space();
 
+    oled_set_cursor(0, STATUS_ROW_CAPS);
     oled_write_P(PSTR("CAPS "), host_keyboard_led_state().caps_lock);
-    render_space();
-
-    oled_write_P(PSTR("WPM  "), false);
-    oled_write_P(PSTR("  "), false);
-    oled_write(get_u8_str(get_current_wpm(), ' '), false);
     render_space();
 
     oled_write_P(PSTR("SHIFT"), mods & MOD_MASK_SHIFT);
