@@ -120,3 +120,21 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][2] = {
     [2] = { ENCODER_CCW_CW(KC_TRNS, KC_TRNS), ENCODER_CCW_CW(KC_TRNS, KC_TRNS) },
     [3] = { ENCODER_CCW_CW(KC_TRNS, KC_TRNS), ENCODER_CCW_CW(KC_TRNS, KC_TRNS) },
 };
+
+#ifdef RGB_MATRIX_ENABLE
+// Indicator LEDs next to the TRRS jack: the first LED of each half's chain (LED_FLAG_NONE in
+// sofle.c, so lighting effects never touch them). Lit green while caps lock is on or any layer
+// other than 0 is active; off otherwise.
+#define INDICATOR_LED_LEFT  0
+#define INDICATOR_LED_RIGHT 36
+
+bool rgb_matrix_indicators_user(void) {
+    bool    active = host_keyboard_led_state().caps_lock ||
+                     get_highest_layer(layer_state | default_layer_state) != 0;
+    uint8_t val    = active ? rgb_matrix_get_val() : 0;
+
+    rgb_matrix_set_color(INDICATOR_LED_LEFT, 0, val, 0);
+    rgb_matrix_set_color(INDICATOR_LED_RIGHT, 0, val, 0);
+    return false;
+}
+#endif
